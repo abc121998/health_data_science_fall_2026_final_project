@@ -2,6 +2,7 @@ import malariagen_data
 import os
 import rasterio
 import xarray as xr
+import dask
 
 bioclim_vars = {'bio01': 'Mean Annual Temp', 'bio02': 'Mean Diurnal Temperature Range', 'bio03': 'Isothermality',
                     'bio04': 'Temperature Seasonality', 'bio05': 'Mean Daily Max Temp in Warmest Month',
@@ -10,9 +11,18 @@ bioclim_vars = {'bio01': 'Mean Annual Temp', 'bio02': 'Mean Diurnal Temperature 
 folder = 'Data/Chelsa BioClim 1981-2010/'
 ag3 = malariagen_data.Ag3()
 
-def getDataFromMalariaGen():
+def getDataFromMalariaGen(sample_sets,taxon='gambiae'):
     ag3_samples = ag3.sample_metadata()
     wild_samples = ag3_samples[(ag3_samples['is_surveillance'] == True) & (ag3_samples['unrestricted_use'] == True)]
+    if type(sample_sets) == str:
+        wild_samples = wild_samples[wild_samples['sample_set'] == sample_sets]
+    elif type(sample_sets) == list:
+        wild_samples = wild_samples[wild_samples['sample_set'].isin(sample_sets)]
+    else:
+        print('sample_sets is not a string or list')
+
+    if taxon != 'all':
+        wild_samples = wild_samples[wild_samples['taxon'] == taxon]
     return wild_samples
 
 def getClimateData(samples,selected_vars='all'):
@@ -59,8 +69,40 @@ def mergeSNPandEnvData(samples,snp):
 
 if __name__ == '__main__':
     sample_sets = ['AG1000G-CM-B']
-    selected_vars = ['bio05', 'bio12']
+    taxon = 'gambiae'
+   # selected_vars = ['bio05', 'bio12']
+    selected_vars = ['bio05']
 
+    print('Getting Mosquito Samples')
+    surv_samples = getDataFromMalariaGen(sample_sets,taxon)
+
+    print('Getting Climate Data')
+    climate_df = getClimateData(surv_samples, selected_vars)
+
+    print('Merging Samples with Climate Data')
+    wild_samples_w_env = surv_samples.set_index('sample_id').join(climate_df.drop(['latitude', 'longitude'], axis=1))
+    climate_csv = 'Input/wild_gambiae_samples_w_temp.csv'
+    wild_samples_w_env.to_csv(climate_csv)
+
+
+    gambiae_samples_w_temp = wild_samples_w_env[
+        (wild_samples_w_env['sample_set'].isin(sample_sets)) & (wild_samples_w_env['taxon'] == 'gambiae')]
+
+
+    site_mask = "gamb_colu"
+    min_minor_ac = 0.05
+    genome_wide_snp = getGenomeWideSNPs(sample_sets, site_mask, min_minor_ac)
+
+    gambiae_samples = gambiae_samples_w_temp.index.values.astype('str')
+    genome_wide_snp = genome_wide_snp.sel(samples=genome_wide_snp["sample_id"].isin(gambiae_samples).values)
+    genome_wide_snp
+
+    g_calls = genome_wide_snp['call_genotype']
+    g_calls = g_calls.chunk({"variants": 100_000, "samples": -1, "ploidy": -1})
+
+    with dask.config.set(num_workers=32):
+        g_calls.to_dataset(name='genome_snp').to_zarr("local_geno.zarr", mode="w")
+    """
     print('Getting Mosquito Samples')
     surv_samples = getDataFromMalariaGen()
     print('Getting Climate Data')
@@ -75,8 +117,7 @@ if __name__ == '__main__':
     min_minor_ac = 0.05
     genome_wide_snp = getGenomeWideSNPs(sample_sets, site_mask, min_minor_ac)
 
-    print('Saving to file...')
-    genome_wide_snp.to_netcdf('genome_wide_snp_only.nc')
+  
 
 
 
@@ -88,4 +129,4 @@ if __name__ == '__main__':
     sample_data_x_snp = mergeSNPandEnvData(wild_samples_w_env,genome_wide_snp)
 
 
-    sample_data_x_snp.to_netcdf('genome_wide_snp_w_vars.nc')
+    """
