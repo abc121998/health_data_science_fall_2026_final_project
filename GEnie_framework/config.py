@@ -1,0 +1,11 @@
+from pathlib import Path
+
+PACKAGE_DIRECTORY = Path(__file__).resolve().parent
+PROJECT_ROOT = PACKAGE_DIRECTORY.parent
+
+INPUT_FOLDER = PROJECT_ROOT / "Input"
+OUTPUT_FOLDER = PROJECT_ROOT / "Output"
+REPORT_FOLDER = PROJECT_ROOT / "Reports"
+R_SCRIPTS_DIRECTORY = PACKAGE_DIRECTORY / "scripts"
+
+LFMM_SCRIPT = R_SCRIPTS_DIRECTORY / "lfmm.R"

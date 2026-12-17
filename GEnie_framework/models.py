@@ -1,14 +1,14 @@
 import subprocess
+import os
+from pathlib import PurePosixPath
 import pandas as pd
 import numpy as np
 import allel
 import plotly.express as px
-from skbio import DistanceMatrix
-from skbio.tree import nj
-from datasets import SNPDataset, EnvDataset
-import xarray as xr
-import plotly.graph_objects as go
-output_folder = 'Output/'
+from GEnie_framework.config import  OUTPUT_FOLDER,LFMM_SCRIPT, PROJECT_ROOT
+
+
+output_folder = str(OUTPUT_FOLDER) + "/"
 
 class model:
 
@@ -101,19 +101,23 @@ class LFMM(model):
         self.K = K
         self.output_file = output_file
 
-    def run(self):
+    def run(self,already_nonvariant="FALSE",already_imputed="FALSE"):
         if self.pruned_file == '':
             LD_pruned_snp = self.geno_file
         else:
             LD_pruned_snp = self.pruned_file
         #print(LD_pruned_snp)
-
-        args = [output_folder+self.geno_file,output_folder+LD_pruned_snp,output_folder+self.env_file,str(self.K),
-                output_folder+self.output_file]
+        output_relative_path = PurePosixPath(os.path.relpath(OUTPUT_FOLDER, PROJECT_ROOT)).as_posix() + '/'
+        lfmm_relative_path = PurePosixPath(os.path.relpath(LFMM_SCRIPT, PROJECT_ROOT)).as_posix()
+        args = [output_relative_path + self.geno_file, output_relative_path + LD_pruned_snp, output_relative_path + self.env_file, str(self.K),
+                output_relative_path + self.output_file, already_nonvariant, already_imputed]
 
         try:
+            print(lfmm_relative_path)
             print(args)
-            subprocess.run(["Rscript","LFMM.r",*args], capture_output=True,text=True, check=True)
+            print("Looking for R script at:", LFMM_SCRIPT)
+            print("Exists?:", LFMM_SCRIPT.exists())
+            subprocess.run(["Rscript", lfmm_relative_path, *args], cwd=PROJECT_ROOT,capture_output=True, text=True, check=True)
         except subprocess.CalledProcessError as e:
             print(f"Command failed with exit code {e.returncode}")
             print(f"Error output:\n{e.stderr}")
@@ -131,5 +135,19 @@ class LFMM(model):
         self.results = lfmm_results
         #print(self.snp_ids)
         return lfmm_results
+
+    def getPvalues(self):
+        index_to_pos_id = self.snp_ids
+        lfmm_results = self.results
+
+        lfmm_results_w_ids = pd.concat([lfmm_results.reset_index(drop=True),
+                                        index_to_pos_id.reset_index(drop=True)], axis=1)
+        # print(lfmm_results_w_ids)
+        pos_with_p_values = lfmm_results_w_ids.dropna(
+            subset=['variant_contig', self.vars[0]+' (raw p-value)'])
+        pos_with_p_values = pos_with_p_values[
+            ['variant_contig', 'variant_position',self.vars[0]+ '(raw p-value)']]
+        pos_with_p_values.columns = ['#CHROM', '#POS', 'P']
+        return pos_with_p_values
 
 
