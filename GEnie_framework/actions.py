@@ -7,17 +7,45 @@ from GEnie_framework.config import INPUT_FOLDER
 input_folder = str(INPUT_FOLDER) + "/"
 
 def fileInFolder(folder,file):
+    """Check whether a filename exists inside a given directory.
+
+        :param folder: Directory path to inspect.
+        :type folder: str
+        :param file: Filename to look for.
+        :type file: str
+        :return: True if the file exists in the folder, False otherwise.
+        :rtype: bool
+        """
     if file in os.listdir(folder):
         return True
     return False
 
 def isValidExtension(path_name,valid_extensions:[]):
+    """Verify that a file path ends with one of the allowed extensions.
+
+    :param path_name: File name or path string.
+    :type path_name: str
+    :param valid_extensions: Allowed file suffixes (e.g., ``['.zarr']``).
+    :type valid_extensions: list[str]
+    :return: True if extension is valid, False otherwise.
+    :rtype: bool
+    """
     file_path = Path(path_name)
     if file_path.suffix.lower() in valid_extensions:
         return True
     return False
 
 def userInputValidation(question,valid_type):
+    """Prompt the user via CLI and validate input against allowed choices, types, or extensions.
+
+       :param question: Prompt text displayed to the user.
+       :type question: str
+       :param valid_type: Validation rule (dict of options, ``'int'``, ``'binary'``, extension string, or ``SNPDataset``).
+       :type valid_type: dict or str or SNPDataset
+       :return: Validated user response.
+       :rtype: str or int or dict
+       """
+
     if type(valid_type) is dict:
         response = input(question)
         while response not in valid_type.keys():
@@ -50,6 +78,13 @@ def userInputValidation(question,valid_type):
     return response
 
 def selectVars(vars):
+    """Display numbered variables and prompt the user to select a subset by index.
+
+      :param vars: Available variable names.
+      :type vars: list[str]
+      :return: List of selected variable names.
+      :rtype: list[str]
+      """
     num_of_vars = userInputValidation('How many variables will be chosen from the analysis?','int')
     print('This dataset has '+str(len(vars))+' variables')
     selected_vars = []
@@ -63,6 +98,17 @@ def selectVars(vars):
     return selected_vars
 
 def addNewDataset(dataset_type,ds_name=None,ds_file=None):
+    """Initialize and load a SNPDataset (.zarr) or EnvDataset (.csv) from ``INPUT_FOLDER``.
+
+    :param dataset_type: Type of dataset to load (``'SNP'`` or ``'Env'``).
+    :type dataset_type: str
+    :param ds_name: Optional display name for the dataset; prompts user if None.
+    :type ds_name: str or None
+    :param ds_file: Optional filename inside ``INPUT_FOLDER``; prompts user if None.
+    :type ds_file: str or None
+    :return: Loaded dataset instance, or None if file is missing.
+    :rtype: SNPDataset or EnvDataset or None
+    """
     if dataset_type == 'SNP':
         mosquito_genome = Mosquito()
         if ds_name is None:

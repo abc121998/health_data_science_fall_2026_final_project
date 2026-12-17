@@ -1,0 +1,21 @@
+[project]
+name = "GEnie_framework"
+version = "0.1.0"
+description = "A Modular Gene-Environment Analysis Package"
+readme = "README.md"
+requires-python = ">=3.10
+license = { text = "MIT" }
+authors = [
+  { name = "Abbey Cotton", email = "you@example.com" },
+]
+#excluded dependences as they are also in the environment.yml
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend =  "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["GEnie_framework*"]
+
+[tool.setuptools.package-data]
+GEnie_framework = ["scripts/*.R"]
