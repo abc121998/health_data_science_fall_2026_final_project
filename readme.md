@@ -75,9 +75,13 @@ mamba activate gei-pipeline
 ```
 5. Place your .zarr SNP dataset and .csv environmental table in Input folder. Confirm there is also Output (temporary
 files between Python and R) and Report (for the final plots, tables, and reports) folders. 
-6. 
+
+6. Run the Pipeline
+```angular2html
+python -m GEnie_framework
+```
 ## Extending the Framework
 
 - Adding New Organisms: Subclass Genome in genomes.py, define self.contigs and default inversion-free regions, and implement getSignificantAnnotations() for the target species' GFF/annotation source.
-- Adding New Statistical Models: Subclass model in models.py (e.g., Redundancy Analysis, BayPass, or polygenic GEI models) and implement .run() and .getResults() to plug directly into GEAWorkflow.
+- Adding New Statistical Models: Subclass model in models.py (e.g., Fst outlier analysis, Redundancy Analysis, or polygenic GEI models) and implement .run() and .getResults() to plug directly into GEAWorkflow.
 - Adding New Input Formats: Extend SNPDataset.loadData() in datasets.py (e.g., VCF/BCF ingestion via sgkit.io.vcf) while preserving downstream .zarr and xarray compatibility.

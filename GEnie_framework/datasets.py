@@ -347,7 +347,7 @@ class SNPDataset(Dataset):
              """
 
         if 'dosage' not in subset.data_vars:
-            print('No call_genotype variable, creating now')
+            print('No dosage variable, creating now')
             subset = self.countAltAlleles(subset)
         if method == 'most_frequent':
             # Remove variants where every single sample is missing (mode would be undefined)
@@ -368,11 +368,11 @@ class SNPDataset(Dataset):
                 :rtype: xr.Dataset
                 """
         sum_variants = self.countAltAlleles(subset=subset)
-
+        print(sum_variants)
         imputed_snps = self.imputeMissingSNPS(sum_variants)
-
+        print(imputed_snps)
         imputed_snps_drop_invariant = self.dropInvariantSites(imputed_snps)
-
+        print(imputed_snps_drop_invariant)
         return imputed_snps_drop_invariant
 
 

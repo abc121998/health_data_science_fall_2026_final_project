@@ -41,12 +41,11 @@ def createManhattanPlot(pos_with_p_values):
         :param pos_with_p_values: DataFrame containing ``['#CHROM', 'POS', 'P']`` columns.
         :type pos_with_p_values: pd.DataFrame
         """
-    print(pos_with_p_values)
     # generate manhattan plot and set an output file.
     if pos_with_p_values['#CHROM'].nunique() == 1:
         chrom = pos_with_p_values['#CHROM'].unique()[0]
-        start_pos = pos_with_p_values['#POS'].min()
-        end_pos = pos_with_p_values['#POS'].max()
+        start_pos = pos_with_p_values['POS'].min()
+        end_pos = pos_with_p_values['POS'].max()
         ax = manhattanplot(pos_with_p_values, CHR=chrom)
         ax.set_xlim([start_pos, end_pos])
     else:

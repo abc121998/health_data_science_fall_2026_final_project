@@ -1,0 +1,27 @@
+name: gei-pipeline
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  #python packages
+  - python=3.11
+  - numpy=2.1
+  - pandas=2.2
+  - scipy=1.18
+  - xarray=2025.3
+  - dask=2024.8
+  - zarr=2.18
+  - sgkit=0.10
+  - scikit-allel=1.3
+  - scikit-bio=0.7
+  - malariagen_data=15.11
+  - plotly=7.2
+  - qmplot=0.3
+  - toytree=3.0.11
+  - pip
+
+  # R packages
+  - r-base=4.3
+  - r-tidyverse
+  - r-data.table

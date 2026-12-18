@@ -206,15 +206,13 @@ class GEAWorkflow(Workflow):
 
         # Extract variant coordinates AFTER dropInvariantSites() so row indices match R's output 1-to-1
         index_to_pos_id = lfmm_snp[['variant_contig', 'variant_position', 'variant_pos_id']].to_dataframe()
-        contig_map = {k: v for k, v in enumerate(lfmm_snp.attrs['contigs'])}
+        contig_map = {k: v for k, v in enumerate(snp_ds.data.attrs['contigs'])}
         index_to_pos_id['variant_contig'] = index_to_pos_id['variant_contig'].map(contig_map)
 
         # Align environmental sample order to match the exact column order of the .geno files
-        env_ds.data = env_ds.data.sel(sample_id=lfmm_snp['sample_id'].values)
+        env_data = env_ds.data.as_numpy()
+        env_ds.data = env_data.sel(sample_id=lfmm_snp['sample_id'].values)
         env_ds.convertoEnv(env_filename, selected_vars)
-
-        snp_ds.convertToGeno(pca_pruned_filename, pca_filtered_snp)
-        snp_ds.convertToGeno(snp_filename, lfmm_snp)
 
 
         lfmm = LFMM(snp_filename, index_to_pos_id, env_filename, k, selected_vars, result_export_file_name,

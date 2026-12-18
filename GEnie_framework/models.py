@@ -5,7 +5,7 @@ import pandas as pd
 import numpy as np
 import allel
 import plotly.express as px
-from genie_framework.config import  OUTPUT_FOLDER,LFMM_SCRIPT, PROJECT_ROOT
+from GEnie_framework.config import  OUTPUT_FOLDER,LFMM_SCRIPT, PROJECT_ROOT
 
 
 output_folder = str(OUTPUT_FOLDER) + "/"
@@ -197,7 +197,7 @@ class LFMM(model):
             subset=['variant_contig', self.vars[0]+' (raw p-value)'])
         pos_with_p_values = pos_with_p_values[
             ['variant_contig', 'variant_position',self.vars[0]+ ' (raw p-value)']]
-        pos_with_p_values.columns = ['#CHROM', '#POS', 'P']
+        pos_with_p_values.columns = ['#CHROM', 'POS', 'P']
         return pos_with_p_values
 
 
