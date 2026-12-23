@@ -63,7 +63,7 @@ git clone https://github.com/abc121998/health_data_science_fall_2026_final_proje
 ```
 2. Run this command to move to the cloned directory in the terminal
 ```
-cd GEI_pipeline
+cd genie_framework
 ```
 3. Create Virtual Environment in terminal
 ```
