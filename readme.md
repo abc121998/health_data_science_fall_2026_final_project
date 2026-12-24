@@ -55,6 +55,11 @@ BiocManager::install("LEA")
 Place your .zarr SNP dataset and .csv environmental table in Input/, then launch the pipeline from GEI_Pipeline/:
 bash
 
+4. Data
+[https://drive.google.com/file/d/1DVOGbnKAonYCpo0hNyLA8nB1RlG8bL-k/view?usp=sharing
+](https://drive.google.com/file/d/1DVOGbnKAonYCpo0hNyLA8nB1RlG8bL-k/view?usp=sharing)
+
+
 ## Full Steps Within Terminal
 
 1. Clone the repsitory
