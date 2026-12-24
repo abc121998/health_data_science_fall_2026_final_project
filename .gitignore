@@ -13,8 +13,4 @@
 *.csv
 .idea
 Data/
-genome_wide_snp.snmf/
 iframe_figures/
-local_geno.zarr/
-my_local_geno.zarr/
-pruned_snp.snmf

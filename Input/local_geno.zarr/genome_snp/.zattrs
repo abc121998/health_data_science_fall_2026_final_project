@@ -1,0 +1,8 @@
+{
+    "_ARRAY_DIMENSIONS": [
+        "variants",
+        "samples",
+        "ploidy"
+    ],
+    "coordinates": "sample_id variant_contig variant_position"
+}
